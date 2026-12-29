@@ -160,3 +160,25 @@ node_modules/
 # ==========================================================
 desktop.ini
 $RECYCLE.BIN/
+# Local project knowledge and generated files
+/project-knowledge/
+/scripts/
+/graphify-out/
+
+# Local Claude Code skills
+/.claude/skills/
+/skills/
+# Local-only project folders
+/project-knowledge/
+/scripts/
+/graphify-out/
+
+# Claude Code skills
+/.claude/skills/
+**/.claude/skills/
+**/[Ss]kills/
+**/[Ss]kill/
+**/[Ss][Kk][Ii][Ll][Ll].md
+
+# Graphify files and folders anywhere
+**/*[Gg]raphify*

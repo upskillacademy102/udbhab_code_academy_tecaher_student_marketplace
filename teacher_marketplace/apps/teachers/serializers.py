@@ -21,7 +21,9 @@ hints at it.
 """
 
 import logging
+from urllib.parse import quote
 
+from django.conf import settings
 from rest_framework import serializers
 
 from apps.accounts.serializers import PublicUserSerializer
@@ -32,17 +34,15 @@ logger = logging.getLogger("apps.teachers")
 
 class TeacherSerializer(serializers.ModelSerializer):
     """
-    Read-only representation of a Teacher profile, embedding the
-    related User's public info. Used for GET /teachers/{id}/ and
-    list endpoints - this is what a Student would see when browsing
-    teachers for free. Uses PublicUserSerializer, so a teacher's
-    email/mobile are never exposed through search/browse - direct
-    contact is unlock-gated via the lead flow. Admins see full
-    contact details through /api/v1/admin/users/.
+    Read-only representation of a Teacher profile.
+
+    Returns the public Supabase Storage URL for the teacher's
+    profile photo instead of Django's default ImageField URL.
     """
 
     user = PublicUserSerializer(read_only=True)
     verification_status = serializers.SerializerMethodField()
+    profile_photo = serializers.SerializerMethodField()
 
     class Meta:
         model = Teacher
@@ -67,11 +67,41 @@ class TeacherSerializer(serializers.ModelSerializer):
         )
         read_only_fields = fields
 
-    def get_verification_status(self, obj) -> str:
-        """From the marketplace profile if one exists, else 'pending'."""
-        profile = getattr(obj, "marketplace_profile", None)
-        return profile.verification_status if profile is not None else "pending"
+    def get_profile_photo(self, obj):
+        """
+        Convert the filename stored in PostgreSQL into
+        the full public Supabase Storage URL.
+        """
 
+        if not obj.profile_photo:
+            return None
+
+        image_path = obj.profile_photo.name
+
+        if not image_path:
+            return None
+
+        supabase_url = settings.SUPABASE_URL.rstrip("/")
+
+        # Use the bucket setting configured in your project.
+        bucket = settings.SUPABASE_TEACHER_PHOTO_BUCKET
+
+        return (
+            f"{supabase_url}/storage/v1/object/public/"
+            f"{quote(bucket, safe='')}/"
+            f"{quote(image_path, safe='/')}"
+        )
+
+    def get_verification_status(self, obj) -> str:
+        """Return teacher marketplace verification status."""
+
+        profile = getattr(obj, "marketplace_profile", None)
+
+        return (
+            profile.verification_status
+            if profile is not None
+            else "pending"
+        )
 
 class TeacherCreateUpdateSerializer(serializers.ModelSerializer):
     """

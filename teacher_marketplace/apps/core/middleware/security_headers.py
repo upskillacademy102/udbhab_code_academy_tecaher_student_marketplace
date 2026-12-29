@@ -50,7 +50,7 @@ DEFAULT_CONTENT_SECURITY_POLICY = (
     "script-src 'self' 'unsafe-inline' 'unsafe-eval' "
     "https://checkout.razorpay.com https://*.razorpay.com; "
     "style-src 'self' 'unsafe-inline'; "
-    "img-src 'self' data: blob: https://*.razorpay.com; "
+    "img-src 'self' data: blob: https://*.razorpay.com https://uoraxuvxdfqmaoqmfehh.supabase.co; "
     "font-src 'self' data:; "
     "connect-src 'self' https://*.razorpay.com https://lumberjack.razorpay.com; "
     "frame-src 'self' https://api.razorpay.com https://*.razorpay.com; "

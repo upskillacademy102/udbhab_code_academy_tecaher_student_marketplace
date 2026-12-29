@@ -167,6 +167,18 @@ DATABASES = {
 }
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+# ==========================================================
+# SUPABASE STORAGE CONFIGURATION
+# ==========================================================
+
+SUPABASE_URL = config("SUPABASE_URL", default="").rstrip("/")
+
+SUPABASE_SECRET_KEY = config("SUPABASE_SECRET_KEY", default="")
+
+SUPABASE_TEACHER_PHOTO_BUCKET = config(
+    "SUPABASE_TEACHER_PHOTO_BUCKET",
+    default="Teacher-Profile-Photo",
+)
 
 # ==========================================================
 # REQUEST BODY LIMITS (DoS / resource-exhaustion guard)
@@ -193,11 +205,11 @@ DATA_UPLOAD_MAX_NUMBER_FILES = 10
 # its own DLL search (e.g. a non-Windows host).
 GDAL_LIBRARY_PATH = config(
     "GDAL_LIBRARY_PATH",
-    default=r"C:\Program Files\PostgreSQL\17\bin\libgdal-35.dll",
+    default=r"C:\Program Files\PostgreSQL\19\bin\libgdal-35.dll",
 )
 GEOS_LIBRARY_PATH = config(
     "GEOS_LIBRARY_PATH",
-    default=r"C:\Program Files\PostgreSQL\17\bin\libgeos_c.dll",
+    default=r"C:\Program Files\PostgreSQL\19\bin\libgeos_c.dll",
 )
 
 # GDAL on Windows needs its sibling DLLs on PATH and the PROJ coordinate

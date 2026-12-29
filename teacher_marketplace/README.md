@@ -58,7 +58,7 @@ teacher_marketplace/
 ## Prerequisites
 
 - Python 3.11+
-- PostgreSQL 14+
+- PostgreSQL 19
 - pip / virtualenv
 
 ---
@@ -93,7 +93,7 @@ Edit `.env` and set at minimum:
 ```
 - `DB_NAME`, `DB_USER`, `DB_PASSWORD` — matching the PostgreSQL setup below.
 
-### 4. Create the PostgreSQL database
+### 4.1. Create the PostgreSQL database ( The Database will be empty )
 
 ```bash
 psql -U postgres
@@ -106,6 +106,21 @@ ALTER ROLE teacher_marketplace_user SET client_encoding TO 'utf8';
 ALTER ROLE teacher_marketplace_user SET default_transaction_isolation TO 'read committed';
 ALTER ROLE teacher_marketplace_user SET timezone TO 'UTC';
 GRANT ALL PRIVILEGES ON DATABASE teacher_marketplace_db TO teacher_marketplace_user;
+```
+### 4.2. Fetch the data from Superbase ( The Database will have actual data)
+
+
+- Ask the repository owner for these following credentials 
+- Read the env.example file for the configuration guide 
+
+
+```bash
+DB_ENGINE=
+DB_NAME=
+DB_USER=
+DB_PASSWORD=
+DB_HOST=
+DB_PORT=
 ```
 
 ### 5. Run migrations
