@@ -20,6 +20,7 @@ from django.db import models
 from django.utils.translation import gettext_lazy as _
 
 from apps.common.models import BaseModel
+from apps.teachers.storage import SupabaseTeacherPhotoStorage
 from apps.utils.validators import (
     validate_image_upload,
     validate_no_control_characters,
@@ -65,6 +66,7 @@ class Teacher(BaseModel):
     profile_photo = models.ImageField(
         _("profile photo"),
         upload_to="teachers/profile_photos/%Y/%m/",
+        storage=SupabaseTeacherPhotoStorage(),
         null=True,
         blank=True,
         validators=[validate_image_upload],

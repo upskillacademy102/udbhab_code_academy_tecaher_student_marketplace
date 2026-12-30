@@ -24,6 +24,7 @@ import logging
 from urllib.parse import quote
 
 from django.conf import settings
+from django.db import transaction
 from rest_framework import serializers
 
 from apps.accounts.serializers import PublicUserSerializer
@@ -201,9 +202,54 @@ class TeacherCreateUpdateSerializer(serializers.ModelSerializer):
         return instance
 
     def update(self, instance, validated_data):
+        # Remember the previous Supabase object path.
+        old_photo_name = (
+            instance.profile_photo.name
+            if instance.profile_photo
+            else None
+        )
+
+        # Upload the new photo through the custom storage backend.
         instance = super().update(instance, validated_data)
+
         self._resolve_pincode(instance, "pincode" in validated_data)
+
+        # Identify the new object path.
+        new_photo_name = (
+            instance.profile_photo.name
+            if instance.profile_photo
+            else None
+        )
+
+        # Delete the old object only after the database transaction commits.
+        if old_photo_name and old_photo_name != new_photo_name:
+            storage = instance._meta.get_field("profile_photo").storage
+
+            transaction.on_commit(
+                lambda: self._delete_old_profile_photo(
+                    storage,
+                    old_photo_name,
+                    instance.pk,
+                )
+            )
+
         return instance
+
+    @staticmethod
+    def _delete_old_profile_photo(storage, old_name, teacher_id):
+        """
+        Best-effort cleanup of a replaced profile photo.
+        A cleanup failure must not undo a successful profile update.
+        """
+        try:
+            storage.delete(old_name)
+
+        except Exception:
+            logger.exception(
+                "Could not delete previous profile photo %s for teacher %s.",
+                old_name,
+                teacher_id,
+            )
 
     @staticmethod
     def _resolve_pincode(instance, pincode_was_submitted: bool):
